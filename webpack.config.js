@@ -1,12 +1,23 @@
 import CopyPlugin from 'copy-webpack-plugin';
 import webpack from 'webpack';
 import WorkboxPlugin from 'workbox-webpack-plugin';
+import { config as dotenvConfig } from 'dotenv';
 
 import path, { dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+// Load environment variables from .env.local
+dotenvConfig({ path: path.resolve(__dirname, '.env.local') });
+
+// Debug: log if API key is found
+if (process.env.GEMINI_API_KEY) {
+  console.log('✓ GEMINI_API_KEY loaded from .env.local');
+} else {
+  console.log('⚠ GEMINI_API_KEY not found in .env.local');
+}
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -68,8 +79,9 @@ const config = [
       port: 4000,
     },
     plugins: [
-      new webpack.EnvironmentPlugin({
-        'process.env.NODE_ENV': 'development',
+      new webpack.DefinePlugin({
+        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+        'process.env.GEMINI_API_KEY': JSON.stringify(process.env.GEMINI_API_KEY || ''),
       }),
       ...(process.env.NODE_ENV === 'production' ? [
         new WorkboxPlugin.GenerateSW({

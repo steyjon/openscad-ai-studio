@@ -18,27 +18,10 @@ export default function SettingsMenu({className, style}: {className?: string, st
     <>
       <Menu model={[
         {
-          label: state.view.layout.mode === 'multi'
-            ? 'Switch to single panel mode'
-            : "Switch to side-by-side mode",
-          icon: 'pi pi-table',
-          // disabled: true,
-          command: () => model.changeLayout(state.view.layout.mode === 'multi' ? 'single' : 'multi'),
-        },
-        {
-          separator: true
-        },  
-        {
           label: state.view.showAxes ? 'Hide axes' : 'Show axes',
           icon: 'pi pi-asterisk',
           // disabled: true,
           command: () => model.mutate(s => s.view.showAxes = !s.view.showAxes)
-        },
-        {
-          label: state.view.lineNumbers ? 'Hide line numbers' : 'Show line numbers',
-          icon: 'pi pi-list',
-          // disabled: true,
-          command: () => model.mutate(s => s.view.lineNumbers = !s.view.lineNumbers)
         },
         ...(isInStandaloneMode() ? [
           {

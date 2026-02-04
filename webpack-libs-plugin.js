@@ -103,7 +103,7 @@ class OpenSCADLibrariesPlugin {
             `--branch ${branch}`,
             '--single-branch',
             repo,
-            targetDir
+            `"${targetDir}"`  // Quote path to handle spaces
         ].filter(Boolean);
 
         console.log(`Cloning ${repo} to ${targetDir}`);
@@ -154,7 +154,10 @@ class OpenSCADLibrariesPlugin {
             findCmd += ` ${excludePatterns}`;
         }
 
-        const zipCmd = `cd ${fullSourceDir} && ${findCmd} | zip -r ${path.resolve(outputPath)} -@`;
+        // Quote paths to handle spaces in directory names
+        const quotedSourceDir = `"${fullSourceDir}"`;
+        const quotedOutputPath = `"${path.resolve(outputPath)}"`;
+        const zipCmd = `cd ${quotedSourceDir} && ${findCmd} | zip -r ${quotedOutputPath} -@`;
 
         console.log(`Creating zip: ${outputPath}`);
         try {
@@ -177,7 +180,8 @@ class OpenSCADLibrariesPlugin {
             await this.downloadFile(wasmBuild.url, wasmZip);
 
             console.log(`Extracting WASM to ${wasmDir}`);
-            await execAsync(`cd ${wasmDir} && unzip ../${path.basename(wasmZip)}`);
+            // Quote paths to handle spaces in directory names
+            await execAsync(`cd "${wasmDir}" && unzip "../${path.basename(wasmZip)}"`);
         }
 
         await this.ensureDir('public');
@@ -232,7 +236,8 @@ class OpenSCADLibrariesPlugin {
         await this.ensureDir(this.publicLibsDir);
 
         console.log('Creating fonts.zip');
-        const fontsCmd = `zip -r ${fontsZip} -j fonts.conf libs/noto/*.ttf libs/liberation/*.ttf libs/liberation/LICENSE libs/liberation/AUTHORS`;
+        // Quote paths to handle spaces in directory names
+        const fontsCmd = `zip -r "${fontsZip}" -j fonts.conf "libs/noto"/*.ttf "libs/liberation"/*.ttf "libs/liberation/LICENSE" "libs/liberation/AUTHORS"`;
         await execAsync(fontsCmd);
 
         console.log('Fonts setup completed');
@@ -282,7 +287,8 @@ class OpenSCADLibrariesPlugin {
         for (const cleanPath of cleanPaths) {
             try {
                 if (cleanPath.includes('*')) {
-                    await execAsync(`rm -f ${cleanPath}`);
+                    // Quote path to handle spaces
+                    await execAsync(`rm -f "${cleanPath}"`);
                 } else {
                     await fs.rm(cleanPath, { recursive: true, force: true });
                 }

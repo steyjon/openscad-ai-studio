@@ -11,15 +11,15 @@ export default function HelpMenu({className, style}: {className?: string, style?
     <>
       <Menu style={style} className={className}  model={[
         {
-          label: "openscad-playground",
+          label: "OpenSCAD AI Studio",
           icon: 'pi pi-github',
-          url: 'https://github.com/openscad/openscad-playground/',
+          url: 'https://github.com/steyjon/openscad-ai-studio/',
           target: '_blank'
         },
         {
           label: 'LICENSES',
           icon: 'pi pi-info-circle',
-          url: 'https://github.com/openscad/openscad-playground/blob/main/LICENSE.md',
+          url: 'https://github.com/steyjon/openscad-ai-studio/blob/main/LICENSE.md',
           target: '_blank'
         },
         {

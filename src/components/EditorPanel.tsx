@@ -3,7 +3,7 @@
 import React, { CSSProperties, useContext, useRef, useState } from 'react';
 import Editor, { loader, Monaco } from '@monaco-editor/react';
 import openscadEditorOptions from '../language/openscad-editor-options.ts';
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
+import * as monaco from 'monaco-editor';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Button } from 'primereact/button';
 import { MenuItem } from 'primereact/menuitem';
@@ -11,7 +11,6 @@ import { Menu } from 'primereact/menu';
 import { buildUrlForStateParams } from '../state/fragment-state.ts';
 import { getBlankProjectState, defaultSourcePath } from '../state/initial-state.ts';
 import { ModelContext, FSContext } from './contexts.ts';
-import FilePicker, {  } from './FilePicker.tsx';
 
 // const isMonacoSupported = false;
 const isMonacoSupported = (() => {
@@ -73,96 +72,73 @@ export default function EditorPanel({className, style}: {className?: string, sty
     setEditor(editor)
   }
 
+  const fileName = state.params.activePath.split('/').pop() || 'playground.scad';
+
   return (
-    <div className={`editor-panel ${className ?? ''}`} style={{
-      // maxWidth: '5 0vw',
+    <div className={`${className ?? ''}`} style={{
       display: 'flex',
       flexDirection: 'column',
-      // position: 'relative',
-      // width: '100%', height: '100%',
+      background: 'var(--surface-ground)',
       ...(style ?? {})
     }}>
-      <div className='flex flex-row gap-2' style={{
-        margin: '5px',
-      }}>
-          
-        <Menu model={[
-          {
-            label: "New project",
-            icon: 'pi pi-plus-circle',
-            command: () => window.open(buildUrlForStateParams(getBlankProjectState()), '_blank'),
-            target: '_blank',
-          },
-          {
-            // TODO: share text, title and rendering image
-            // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
-            label: 'Share project',
-            icon: 'pi pi-share-alt',
-            disabled: true,
-          },
-          {
-            separator: true
-          },  
-          {
-            // TODO: popup to ask for file name
-            label: "New file",
-            icon: 'pi pi-plus',
-            disabled: true,
-          },
-          {
-            label: "Copy to new file",
-            icon: 'pi pi-clone',
-            disabled: true,
-          },
-          {
-            label: "Upload file(s)",
-            icon: 'pi pi-upload',
-            disabled: true,
-          },
-          {
-            label: 'Download sources',
-            icon: 'pi pi-download',
-            disabled: true,
-          },
-          {
-            separator: true
-          },
-          {
-            separator: true
-          },
-          {
-            label: 'Select All',
-            icon: 'pi pi-info-circle',
-            command: () => editor?.trigger(state.params.activePath, 'editor.action.selectAll', null),
-          },
-          {
-            separator: true
-          },
-          {
-            label: 'Find',
-            icon: 'pi pi-search',
-            command: () => editor?.trigger(state.params.activePath, 'actions.find', null),
-          },
-        ] as MenuItem[]} popup ref={menu} />
-        <Button title="Editor menu" rounded text icon="pi pi-ellipsis-h" onClick={(e) => menu.current && menu.current.toggle(e)} />
-        
-        <FilePicker 
-            style={{
-              flex: 1,
-            }}/>
-
-        {state.params.activePath !== defaultSourcePath && 
-          <Button icon="pi pi-chevron-left" 
-          text
-          onClick={() => model.openFile(defaultSourcePath)} 
-          title={`Go back to ${defaultSourcePath}`}/>}
-
+      {/* Editor Header */}
+      <div className="panel-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <i className="pi pi-file" style={{ fontSize: '0.875rem', color: 'var(--text-color-secondary)' }} />
+          <span className="panel-header-title">{fileName}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+          <Menu model={[
+            {
+              label: "New project",
+              icon: 'pi pi-plus-circle',
+              command: () => window.open(buildUrlForStateParams(getBlankProjectState()), '_blank'),
+              target: '_blank',
+            },
+            {
+              separator: true
+            },
+            {
+              label: 'Select All',
+              icon: 'pi pi-check-square',
+              command: () => editor?.trigger(state.params.activePath, 'editor.action.selectAll', null),
+            },
+            {
+              label: 'Find',
+              icon: 'pi pi-search',
+              command: () => editor?.trigger(state.params.activePath, 'actions.find', null),
+            },
+            {
+              separator: true
+            },
+            {
+              label: 'Download',
+              icon: 'pi pi-download',
+              command: () => model.saveProject(),
+            },
+          ] as MenuItem[]} popup ref={menu} />
+          <Button 
+            icon="pi pi-eraser"
+            className="p-button-text p-button-sm"
+            onClick={() => model.source = ''}
+            style={{ width: '28px', height: '28px' }}
+            tooltip="Clear editor"
+            tooltipOptions={{ position: 'bottom' }}
+          />
+          <Button 
+            icon="pi pi-ellipsis-v" 
+            className="p-button-text p-button-sm" 
+            onClick={(e) => menu.current && menu.current.toggle(e)} 
+            style={{ width: '28px', height: '28px' }}
+          />
+        </div>
       </div>
 
-      
+      {/* Editor Content */}
       <div style={{
         position: 'relative',
-        flex: 1
+        flex: 1,
+        minHeight: 0,
       }}>
         {isMonacoSupported && (
           <Editor
@@ -171,11 +147,20 @@ export default function EditorPanel({className, style}: {className?: string, sty
             path={state.params.activePath}
             value={model.source}
             onChange={s => model.source = s ?? ''}
-            onMount={onMount} // TODO: This looks a bit silly, does it trigger a re-render??
+            onMount={onMount}
+            theme="vs-dark"
             options={{
               ...openscadEditorOptions,
-              fontSize: 16,
-              lineNumbers: state.view.lineNumbers ? 'on' : 'off',
+              fontSize: 14,
+              lineNumbers: 'on',
+              minimap: { enabled: false },
+              scrollbar: {
+                vertical: 'auto',
+                horizontal: 'auto',
+                verticalScrollbarSize: 8,
+                horizontalScrollbarSize: 8,
+              },
+              padding: { top: 12, bottom: 12 },
             }}
           />
         )}
@@ -188,16 +173,25 @@ export default function EditorPanel({className, style}: {className?: string, sty
         )}
       </div>
 
-      <div style={{
-        display: state.view.logs ? undefined : 'none',
-        overflowY: 'scroll',
-        height: 'calc(min(200px, 30vh))',
-      }}>
-        {(state.currentRunLogs ?? []).map(([type, text], i) => (
-          <pre key={i}>{text}</pre>
-        ))}
-      </div>
-    
+      {/* Logs Panel */}
+      {state.view.logs && (
+        <div style={{
+          borderTop: '1px solid var(--surface-border)',
+          background: 'var(--surface-card)',
+          overflowY: 'auto',
+          maxHeight: '200px',
+          padding: '0.5rem',
+        }}>
+          {(state.currentRunLogs ?? []).map(([type, text], i) => (
+            <pre key={i} style={{
+              margin: '0.25rem 0',
+              fontSize: '0.75rem',
+              color: type === 'stderr' ? 'var(--danger-color)' : 'var(--text-color-secondary)',
+              fontFamily: 'var(--font-mono)',
+            }}>{text}</pre>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

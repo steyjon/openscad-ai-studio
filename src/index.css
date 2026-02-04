@@ -1,14 +1,422 @@
-body {
-  margin: 0;
+/* Modern OpenSCAD AI Playground Styles */
+
+:root {
+  /* Custom color palette - Dark modern theme */
+  --app-bg: #0f0f13;
+  --surface-ground: #16161d;
+  --surface-card: #1e1e28;
+  --surface-overlay: #252532;
+  --surface-border: #2e2e3d;
+  --surface-hover: #35354a;
+  
+  --text-color: #e8e8ef;
+  --text-color-secondary: #9898a8;
+  --text-color-muted: #68687a;
+  
+  --primary-color: #6366f1;
+  --primary-color-hover: #818cf8;
+  --primary-color-text: #ffffff;
+  
+  --accent-color: #22d3ee;
+  --success-color: #22c55e;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  
+  /* Spacing */
+  --header-height: 52px;
+  --panel-gap: 1px;
+  
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Monaco, 'Andale Mono', monospace;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+}
+
+/* Override PrimeReact theme variables */
+.p-component {
   font-family: var(--font-family);
-  /* font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif; */
+}
+
+/* Global styles */
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--app-bg);
+  color: var(--text-color);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Code styling */
+code, pre {
+  font-family: var(--font-mono);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-ground);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--surface-hover);
+}
+
+/* Main app layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--app-bg);
+}
+
+/* Header styles */
+.app-header {
+  height: var(--header-height);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--surface-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  flex-shrink: 0;
+}
+
+.app-header .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--text-color);
+}
+
+.app-header .logo-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Main content area */
+.app-main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  background: var(--app-bg);
+}
+
+/* Panel styles */
+.panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-ground);
+  overflow: hidden;
+}
+
+.panel-header {
+  height: 40px;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--surface-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.75rem;
+  flex-shrink: 0;
+}
+
+.panel-header-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-color-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.panel-content {
+  flex: 1;
+  overflow: auto;
+}
+
+/* Editor panel */
+.editor-panel {
+  border-right: 1px solid var(--surface-border);
+}
+
+.editor-panel .monaco-editor {
+  background: var(--surface-ground) !important;
+}
+
+/* Viewer panel */
+.viewer-panel {
+  position: relative;
+  background: var(--surface-ground);
+}
+
+.viewer-panel model-viewer {
+  width: 100%;
+  height: 100%;
+  --poster-color: transparent;
+}
+
+/* AI Chat panel */
+.ai-chat-panel {
+  width: 380px;
+  min-width: 320px;
+  max-width: 500px;
+  border-left: 1px solid var(--surface-border);
+  background: var(--surface-ground);
+}
+
+/* Tab navigation */
+.tab-nav {
+  display: flex;
+  gap: 2px;
+  background: var(--surface-ground);
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.tab-nav-item {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-color-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.tab-nav-item:hover {
+  color: var(--text-color);
+  background: var(--surface-hover);
+}
+
+.tab-nav-item.active {
+  color: var(--primary-color-text);
+  background: var(--primary-color);
+}
+
+/* Button overrides */
+.p-button {
+  font-weight: 500;
+  border-radius: 6px;
+  transition: var(--transition-fast);
+}
+
+.p-button.p-button-primary {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.p-button.p-button-primary:hover {
+  background: var(--primary-color-hover);
+  border-color: var(--primary-color-hover);
+}
+
+.p-button.p-button-text {
+  color: var(--text-color-secondary);
+}
+
+.p-button.p-button-text:hover {
+  background: var(--surface-hover);
+  color: var(--text-color);
+}
+
+/* Input overrides */
+.p-inputtextarea, .p-inputtext {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  color: var(--text-color);
+  border-radius: 8px;
+  transition: var(--transition-fast);
+}
+
+.p-inputtextarea:focus, .p-inputtext:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+/* Tooltip overrides */
+.p-tooltip {
+  background: var(--surface-overlay);
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+}
+
+.p-tooltip .p-tooltip-text {
+  background: transparent;
+  color: var(--text-color);
+  font-size: 0.8125rem;
+}
+
+/* Menu overrides */
+.p-menu {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+}
+
+.p-menu .p-menuitem-link {
+  color: var(--text-color);
+  border-radius: 4px;
+  margin: 2px 4px;
+}
+
+.p-menu .p-menuitem-link:hover {
+  background: var(--surface-hover);
+}
+
+/* Dialog overrides */
+.p-dialog {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+}
+
+.p-dialog .p-dialog-header {
+  background: transparent;
+  border-bottom: 1px solid var(--surface-border);
+  color: var(--text-color);
+}
+
+.p-dialog .p-dialog-content {
+  background: transparent;
+  color: var(--text-color);
+}
+
+/* Progress spinner */
+.p-progress-spinner-circle {
+  stroke: var(--primary-color);
+}
+
+/* Absolute fill utility */
+.absolute-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* Opacity animation */
+.opacity-animated {
+  transition: opacity var(--transition-normal);
+}
+
+.opacity-0 {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Footer styles */
+.app-footer {
+  height: 36px;
+  background: var(--surface-card);
+  border-top: 1px solid var(--surface-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-color-secondary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .ai-chat-panel {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Animation keyframes */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Selection */
+::selection {
+  background: var(--primary-color);
+  color: var(--primary-color-text);
+}
+
+/* Focus outline */
+:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Fix for PrimeReact dark mode */
+.p-component-overlay {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.p-overlaypanel {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+}
+
+/* Monaco editor theme override */
+.monaco-editor .margin {
+  background: var(--surface-ground) !important;
+}
+
+.monaco-editor .monaco-editor-background {
+  background: var(--surface-ground) !important;
 }

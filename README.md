@@ -1,151 +1,82 @@
-# OpenSCAD Playground
+# OpenSCAD AI Studio
 
-[Open the Demo](https://ochafik.com/openscad2)
-
-<a href="https://ochafik.com/openscad2" target="_blank">
-<img width="694" alt="image" src="https://github.com/user-attachments/assets/58305f27-7e95-4c56-9cd7-0d766e0a21ae" />
-</a>
-
-This is a limited port of [OpenSCAD](https://openscad.org) to WebAssembly, using at its core a headless WASM build of OpenSCAD ([done by @DSchroer](https://github.com/DSchroer/openscad-wasm)), wrapped in a UI made of pretty [PrimeReact](https://github.com/primefaces/primereact) components, a [React Monaco editor](https://github.com/react-monaco-editor/react-monaco-editor) (VS Codesque power!), and an interactive [model-viewer](https://modelviewer.dev/) renderer.
-
-It defaults to the [Manifold backend](https://github.com/openscad/openscad/pull/4533) so it's **super** fast.
-
-Enjoy!
-
-Licenses: see [LICENSES](./LICENSE).
+An AI-powered OpenSCAD editor that generates parametric 3D CAD models from natural language prompts.
 
 ## Features
 
-- Automatic preview on edit (F5), and full rendering on Ctrl+Enter (or F6). Using a trick to force $preview=true.
-- [Customizer](https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Customizer) support
-- Syntax highlighting
-- Ships with many standard SCAD libraries (can browse through them in the UI)
-- Autocomplete of imports
-- Autocomplete of symbols / function calls (pseudo-parses file and its transitive imports)
-- Responsive layout. On small screens editor and viewer are stacked onto each other, while on larger screens they can be side-by-side
-- Installable as a PWA (then persists edits in localStorage instead of the hash fragment). On iOS just open the sharing panel and tap "Add to Home Screen". *Should not* require any internet connectivity once cached.
+- **AI Assistant** - Describe what you want to create and get OpenSCAD code generated automatically
+- **Auto-fix Errors** - AI attempts to fix code errors automatically (up to 3 retries)
+- **Live Preview** - Press F5 for preview, F6 for full render
+- **Syntax Highlighting** - Full OpenSCAD language support with autocomplete
+- **Standard Libraries** - Ships with BOSL2, MCAD, and many other popular libraries
+- **Export Options** - Export to STL, 3MF, and other formats
 
-## Roadmap
+## Quick Start
 
-- [x] Add tests!
-- [x] Persist camera state
-- [x] Support 2D somehow? (e.g. add option in OpenSCAD to output 2D geometry as non-closed polysets, or to auto-extrude by some height)
-- [x] Proper Preview rendering: have OpenSCAD export the preview scene to a rich format (e.g. glTF, with some parts being translucent when prefixed w/ % modifier) and display it using https://modelviewer.dev/ maybe)
-- ~~Rebuild w/ (and sync) ochafik@'s filtered kernel (https://github.com/openscad/openscad/pull/4160) to fix(ish) 2D operations~~
-- [x] Bundle more examples (ask users to contribute)
-- Animation rendering (And other formats than STL)
-- [x] Compress URL fragment
-- [x] Mobile (iOS) editing support: switch to https://www.npmjs.com/package/react-codemirror ?
-- [x] Replace Makefile w/ something that reads the libs metadata
-- [ ] Merge modifiers rendering code to openscad
-- Model /home fs in shared state. have two clear paths: /libraries for builtins, and /home for user data. State pointing to /libraries paths needs not store the data except if there's overrides (flagged as modifications in the file picker)
-- Drag and drop of files (SCAD, STL, etc) and Zip archives. For assets, auto insert the corresponding import.
-- Fuller PWA support w/ link Sharing, File opening / association to *.scad files... 
-- Look into accessibility
-- Setup [OPENSCADPATH](https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Libraries#Setting_OPENSCADPATH) env var w/ Emscripten to ensure examples that include assets / import local files will run fine.
-- Detect which bundled libraries are included / used in the sources and only download these rather than wait for all of the zips. Means the file explorer would need to be more lazy or have some prebuilt hierarchy.
-- Preparse builtin libraries definitions at compile time, ship the JSON.
-
-## Building
-
-The project uses a **webpack-based build system** that reads library metadata from `libs-config.json` to automatically download, clone, and package OpenSCAD libraries and dependencies. This replaces the previous Makefile approach with a more standard, maintainable solution.
-
-Prerequisites:
-*   wget or curl
-*   Node.js (>=18.12.0)
-*   npm
-*   git
-*   zip
-*   Docker able to run amd64 containers (only needed if building WASM from source). If running on a different platform (including Silicon Mac), you can add support for amd64 images through QEMU with:
-
-  ```bash
-  docker run --privileged --rm tonistiigi/binfmt --install all
-  ```
-
-Local dev:
+### 1. Install Dependencies
 
 ```bash
-npm run build:libs  # Download WASM and build all OpenSCAD libraries
 npm install
+```
+
+### 2. Build Libraries
+
+```bash
+npm run build:libs
+```
+
+### 3. Set Up AI (Gemini API)
+
+Create a `.env.local` file in the project root:
+
+```
+GEMINI_API_KEY=your_api_key_here
+```
+
+Get your API key from: https://aistudio.google.com/app/apikey
+
+### 4. Start Development Server
+
+```bash
 npm run start
-# http://localhost:4000/
 ```
 
-Local prod (test both the different inlining and serving under a prefix):
+Open http://localhost:4000 in your browser.
 
-```bash
-npm run build:libs  # Download WASM and build all OpenSCAD libraries
-npm install
-npm run start:production
-# http://localhost:3000/dist/
-```
+## Keyboard Shortcuts
 
-Deployment (edit "homepage" in `package.json` to match your deployment root!):
+| Key | Action |
+|-----|--------|
+| F5 | Preview |
+| F6 | Full Render |
+| F7 | Export |
+| Ctrl+S | Save (disabled) |
+| Ctrl+Shift+S | Download project |
 
-```bash
-npm run build:all  # Build libraries and compile the application
-npm install
+## Build Commands
 
-rm -fR ../ochafik.github.io/openscad2 && cp -R dist ../ochafik.github.io/openscad2 
-# Now commit and push changes, wait for site update and enjoy!
-```
+| Command | Description |
+|---------|-------------|
+| `npm run start` | Start development server |
+| `npm run build` | Build for production |
+| `npm run build:libs` | Download WASM and build libraries |
+| `npm run build:libs:clean` | Clean all build artifacts |
+| `npm run build:all` | Build everything |
 
-## Build your own WASM binary
+## Technology Stack
 
-The build system fetches a prebuilt OpenSCAD web WASM binary, but you can build your own in a couple of minutes:
+- [OpenSCAD WASM](https://github.com/DSchroer/openscad-wasm) - WebAssembly build of OpenSCAD
+- [Monaco Editor](https://microsoft.github.io/monaco-editor/) - VS Code-based editor
+- [Google Gemini](https://ai.google.dev/) - AI code generation
+- [model-viewer](https://modelviewer.dev/) - 3D model rendering
+- [PrimeReact](https://primereact.org/) - UI components
 
-- **Optional**: use your own openscad fork / branch:
+## Acknowledgments
 
-  ```bash
-  rm -fR libs/openscad
-  ln -s $PWD/../absolute/path/to/your/openscad libs/openscad
-  
-  # If you had a native build directory, delete it.
-  rm -fR libs/openscad/build
-  ```
+This project is built on top of the excellent [OpenSCAD Playground](https://github.com/openscad/openscad-playground) by [@ochafik](https://github.com/ochafik) and the OpenSCAD community. A huge thank you for creating the foundation that made this AI-powered version possible!
 
-- Build WASM binary (add `WASM_BUILD=Debug` argument if you'd like to debug any cryptic crashes):
+## License
 
-  ```bash
-  npm run build:libs:wasm
-  ```
+See [LICENSE.md](./LICENSE.md) for details.
 
-- Then continue the build:
-
-  ```bash
-  npm run build:libs
-  npm run start
-  ```
-
-## Adding OpenSCAD libraries
-
-The build system uses a webpack plugin that reads from `libs-config.json` to manage all library dependencies. You'll need to update 3 files (search for BOSL2 for an example):
-
-- [libs-config.json](./libs-config.json): to add the library's metadata including repository URL, branch, and files to include/exclude in the zip archive
-
-- [src/fs/zip-archives.ts](./src/fs/zip-archives.ts): to use the `.zip` archive in the UI (both for file explorer and automatic imports mounting)
-
-- [LICENSE.md](./LICENSE.md): most libraries require proper disclosure of their usage and of their license. If a license is unique, paste it in full, otherwise, link to one of the standard ones already there.
-
-### Library Configuration Format
-
-In `libs-config.json`, add an entry like this:
-
-```json
-{
-  "name": "LibraryName",
-  "repo": "https://github.com/user/repo.git", 
-  "branch": "main",
-  "zipIncludes": ["*.scad", "LICENSE", "examples"],
-  "zipExcludes": ["**/tests/**"],
-  "workingDir": "."
-}
-```
-
-Available build commands:
-- `npm run build:libs` - Build all libraries
-- `npm run build:libs:clean` - Clean all build artifacts
-- `npm run build:libs:wasm` - Download/build just the WASM binary
-- `npm run build:libs:fonts` - Download/build just the fonts
-
-Send us a PR, then once it's merged request an update to the hosted https://ochafik.com/openscad2 demo.
+This project is based on OpenSCAD and uses various open-source libraries with their respective licenses.

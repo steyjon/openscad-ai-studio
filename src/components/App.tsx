@@ -7,13 +7,14 @@ import EditorPanel from './EditorPanel';
 import ViewerPanel from './ViewerPanel';
 import Footer from './Footer';
 import { ModelContext, FSContext } from './contexts';
-import PanelSwitcher from './PanelSwitcher';
 import { ConfirmDialog } from 'primereact/confirmdialog';
 import CustomizerPanel from './CustomizerPanel';
+import AIChatPanel from './AIChatPanel';
 
 
 export function App({initialState, statePersister, fs}: {initialState: State, statePersister: StatePersister, fs: FS}) {
   const [state, setState] = useState(initialState);
+  const [showAIPanel, setShowAIPanel] = useState(true);
   
   const model = new Model(fs, state, setState, statePersister);
   useEffect(() => model.init());
@@ -76,31 +77,59 @@ export function App({initialState, statePersister, fs}: {initialState: State, st
   return (
     <ModelContext.Provider value={model}>
       <FSContext.Provider value={fs}>
-        <div className='flex flex-column' style={{
-            flex: 1,
-          }}>
-          
-          <PanelSwitcher />
+        <div className='app-container'>
+          {/* Header */}
+          <header className='app-header'>
+            <div className='logo'>
+              <div className='logo-icon'>
+                <i className='pi pi-box' style={{ color: 'white', fontSize: '14px' }} />
+              </div>
+              <span>OpenSCAD AI Studio</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} />
+          </header>
     
-          <div className={mode === 'multi' ? 'flex flex-row' : 'flex flex-column'}
-              style={mode === 'multi' ? {flex: 1} : {
-                flex: 1,
-                position: 'relative'
-              }}>
+          {/* Main content */}
+          <main className='app-main'>
+            {/* Left side: Editor + Viewer */}
+            <div style={{ 
+              flex: 1, 
+              display: 'flex', 
+              flexDirection: mode === 'multi' ? 'row' : 'column',
+              position: 'relative',
+              minWidth: 0,
+            }}>
+              <EditorPanel 
+                className={`
+                  panel editor-panel
+                  opacity-animated
+                  ${layout.mode === 'single' && layout.focus !== 'editor' ? 'opacity-0' : ''}
+                  ${layout.mode === 'single' ? 'absolute-fill' : ''}
+                `} 
+                style={getPanelStyle('editor')} 
+              />
+              <ViewerPanel 
+                className={`panel viewer-panel ${layout.mode === 'single' ? 'absolute-fill' : ''}`} 
+                style={getPanelStyle('viewer')} 
+              />
+              <CustomizerPanel 
+                className={`
+                  panel
+                  opacity-animated
+                  ${layout.mode === 'single' && layout.focus !== 'customizer' ? 'opacity-0' : ''}
+                  ${layout.mode === 'single' ? 'absolute-fill' : ''}
+                `} 
+                style={getPanelStyle('customizer')} 
+              />
+            </div>
 
-            <EditorPanel className={`
-              opacity-animated
-              ${layout.mode === 'single' && layout.focus !== 'editor' ? 'opacity-0' : ''}
-              ${layout.mode === 'single' ? 'absolute-fill' : ''}
-            `} style={getPanelStyle('editor')} />
-            <ViewerPanel className={layout.mode === 'single' ? `absolute-fill` : ''} style={getPanelStyle('viewer')} />
-            <CustomizerPanel className={`
-              opacity-animated
-              ${layout.mode === 'single' && layout.focus !== 'customizer' ? 'opacity-0' : ''}
-              ${layout.mode === 'single' ? `absolute-fill` : ''}
-            `} style={getPanelStyle('customizer')} />
-          </div>
+            {/* Right side: AI Chat Panel */}
+            {showAIPanel && (
+              <AIChatPanel className="ai-chat-panel" />
+            )}
+          </main>
 
+          {/* Footer */}
           <Footer />
           <ConfirmDialog />
         </div>

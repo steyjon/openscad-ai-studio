@@ -2,7 +2,7 @@
 
 import React, { CSSProperties, useContext, useRef } from 'react';
 import { ModelContext } from './contexts.ts';
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
+import * as monaco from 'monaco-editor';
 import { Button } from 'primereact/button';
 import { ProgressBar } from 'primereact/progressbar';
 import { Badge } from 'primereact/badge';
@@ -37,75 +37,76 @@ export default function Footer({style}: {style?: CSSProperties}) {
 
 
   const maxMarkerSeverity = markers.length == 0 ? undefined : markers.map(m => m.severity).reduce((a, b) => Math.max(a, b));
+  const isProcessing = state.rendering || state.previewing || state.checkingSyntax || state.exporting;
   
   return <>
-    <ProgressBar mode="indeterminate"
-                style={{
-                  marginLeft: '5px',
-                  marginRight: '5px',
-                    visibility: state.rendering || state.previewing || state.checkingSyntax || state.exporting
-                      ? 'visible' : 'hidden',
-                    height: '6px' }}></ProgressBar>
+    {isProcessing && (
+      <ProgressBar 
+        mode="indeterminate"
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: '36px',
+          height: '2px',
+          borderRadius: 0,
+        }}
+      />
+    )}
       
-    <div className="flex flex-row gap-1" style={{
-        alignItems: 'center',
-        margin: '5px',
-        ...(style ?? {})
-    }}>
-      {state.output && !state.output.isPreview
-        ? (
-            <ExportButton />
-        ) : state.previewing ? (
-          <Button
-            icon="pi pi-bolt"
-            disabled
-            className="p-button-sm"
-            label="Previewing..."
-            />
-        ) : state.output && state.output.isPreview ? (
+    <footer className="app-footer" style={style}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        {state.output && !state.output.isPreview
+          ? (
+              <ExportButton />
+          ) : state.previewing ? (
             <Button
               icon="pi pi-bolt"
-              onClick={() => model.render({isPreview: false, now: true})}
-              className="p-button-sm"
-              disabled={state.rendering}
-              label={state.rendering ? 'Rendering...' : 'Render'}
+              disabled
+              className="p-button-sm p-button-text"
+              label="Previewing..."
               />
-        ) : undefined
-      }
-      <MultimaterialColorsDialog />
-      {/* <Button
-        icon="pi pi-bolt"
-        onClick={() => model.render({isPreview: false, now: true})}
-        className="p-button-sm"
-        label="Render"
-        />
+          ) : state.output && state.output.isPreview ? (
+              <Button
+                icon="pi pi-bolt"
+                onClick={() => model.render({isPreview: false, now: true})}
+                className="p-button-sm"
+                disabled={state.rendering}
+                label={state.rendering ? 'Rendering...' : 'Render'}
+                />
+          ) : undefined
+        }
+        <MultimaterialColorsDialog />
+        
+        {(state.lastCheckerRun || state.output) &&
+          <Button type="button"
+              severity={maxMarkerSeverity && severityByMarkerSeverity.get(maxMarkerSeverity)}
+              icon="pi pi-align-left"
+              text={!state.view.logs}
+              onClick={() => model.logsVisible = !state.view.logs}
+              className={`p-button-sm ${maxMarkerSeverity ? `p-button-${severityByMarkerSeverity.get(maxMarkerSeverity) ?? 'success'}` : ''}`}
+              >
+            {getBadge(monaco.MarkerSeverity.Error)}
+            {getBadge(monaco.MarkerSeverity.Warning)}
+            {getBadge(monaco.MarkerSeverity.Info)}
+          </Button>}
 
-      <ExportButton /> */}
-      
-      {(state.lastCheckerRun || state.output) &&
-        <Button type="button"
-            severity={maxMarkerSeverity && severityByMarkerSeverity.get(maxMarkerSeverity)}
-            icon="pi pi-align-left"
-            text={!state.view.logs}
-            onClick={() => model.logsVisible = !state.view.logs}
-            className={maxMarkerSeverity && `p-button-${severityByMarkerSeverity.get(maxMarkerSeverity) ?? 'success'}`}
-            >
-          {getBadge(monaco.MarkerSeverity.Error)}
-          {getBadge(monaco.MarkerSeverity.Warning)}
-          {getBadge(monaco.MarkerSeverity.Info)}
-        </Button>}
+        {state.output && (
+          <span style={{ color: 'var(--text-color-muted)', marginLeft: '0.5rem' }}>
+            {state.output.formattedElapsedMillis} • {state.output.formattedOutFileSize}
+          </span>
+        )}
+      </div>
 
-      <div style={{flex: 1}}></div>
-
-      <SettingsMenu />
-
-      <HelpMenu style={{
-          position: 'absolute',
-          right: 0,
-          top: '4px',
-        }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <span style={{ color: 'var(--text-color-muted)' }}>
+          F5: Preview • F6: Render • F7: Export
+        </span>
+        <SettingsMenu />
+        <HelpMenu />
+      </div>
 
       <Toast ref={toast} />
-    </div>
+    </footer>
   </>
 }

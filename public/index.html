@@ -3,10 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>OpenSCAD Playground</title>
-    <meta name="description" content="OpenSCAD Playground: edit .scad models and render them to STL from the browser (WebAssembly build OpenSCAD, with Monaco editor and STL Viewer)">
+    <title>OpenSCAD AI Studio</title>
+    <meta name="description" content="AI-powered OpenSCAD editor that generates parametric 3D CAD models from natural language prompts. Edit .scad models and render them to STL directly in your browser.">
 
-    <link rel="icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="logo192.png">
     <link rel="apple-touch-icon" href="logo192.png">
     <!-- https://developers.google.com/web/fundamentals/web-app-manifest/ -->
     <link rel="manifest" href="manifest.json">
@@ -38,8 +40,6 @@
 
     <script src="./index.js" defer></script>
 
-    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-fork-ribbon-css/0.2.3/gh-fork-ribbon.min.css"> -->
-    <link rel="stylesheet" href="./gh-fork-ribbon.min.css">
 
     <style>
       #root,
@@ -104,20 +104,9 @@
         opacity: 0;
       }
 
-      @media only screen and (max-height: 600px),
-           only screen and (max-width: 600px),
-           only screen and (max-width: 767px),
-           only screen and (max-aspect-ratio: 1/2) {
-        .github-fork-ribbon {
-          display: none;
-        }
-      }
-
       .p-tabmenu-nav {
         padding-right: 30px;
       }
-
-      .github-fork-ribbon:before { background-color: #333; }
     </style>
   </head>
   <body>
@@ -125,13 +114,6 @@
       <source src="complete.wav" type="audio/wav">
       Your browser does not support the audio element.
     </audio>
-    <a target="_blank" class="github-fork-ribbon"
-       href="https://github.com/openscad/openscad-playground"
-       data-ribbon="Fork me on GitHub"
-       title="Fork me on GitHub">
-       Fork me on GitHub
-    </a>
-
     <noscript>You need to enable JavaScript to run the OpenSCAD Playground.</noscript>
     <div id="root"></div>
   </body>
